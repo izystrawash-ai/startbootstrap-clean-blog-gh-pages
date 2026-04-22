@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RunCalc Pro - Suite</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 40px 10px 150px 10px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: linear-gradient(-45deg, #1a5276, #2980b9, #27ae60, #117a65);
+            background-size: 400% 400%;
+            animation: gradientMove 15s ease infinite;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- CLOUDS --- */
+        .cloud-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 300px;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .cloud {
+            position: absolute;
+            width: 120px; height: 40px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50px;
+            animation: cloudMoveRight linear infinite;
+        }
+        .cloud::after { content: ''; position: absolute; background: rgba(255, 255, 255, 0.9); width: 50px; height: 50px; border-radius: 50%; top: -25px; left: 15px; }
+        .cloud::before { content: ''; position: absolute; background: rgba(255, 255, 255, 0.9); width: 40px; height: 40px; border-radius: 50%; top: -15px; left: 55px; }
+        @keyframes cloudMoveRight { 0% { left: -200px; } 100% { left: 110%; } }
+
+        /* --- CALCULATORS --- */
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            max-width: 1100px;
+            width: 100%;
+            z-index: 10;
+        }
+        .calc-card {
+            background: rgba(255, 255, 255, 0.96);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            flex: 1;
+            min-width: 340px;
+            max-width: 480px;
+            text-align: center;
+        }
+        h2 { color: #1a5276; margin-top: 0; border-bottom: 2px solid #f1f2f6; padding-bottom: 10px; }
+        .input-group { margin: 20px 0; text-align: left; }
+        label { display: block; font-weight: bold; margin-bottom: 8px; font-size: 0.85rem; color: #444; }
+        select, input { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 10px; font-size: 1rem; outline: none; }
+        .time-row { display: flex; gap: 10px; }
+        .time-row div { flex: 1; }
+        button { width: 100%; padding: 14px; margin-top: 10px; border: none; border-radius: 10px; color: white; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-pace { background-color: #27ae60; }
+        .btn-time { background-color: #2980b9; }
+        .result-box { margin-top: 20px; padding: 15px; background: #e8f6ef; border-radius: 10px; font-weight: bold; display: none; border-left: 5px solid #2980b9; }
+        .back-nav { margin-top: 20px; background: white; padding: 12px 30px; border-radius: 50px; text-decoration: none; color: #1a5276; font-weight: bold; z-index: 20; }
+
+        /* --- THE ROAD --- */
+        .runner-path {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background-color: #333;
+            z-index: 5;
+        }
+        .runner-path::after {
+            content: '';
+            position: absolute;
+            top: 45px; left: 0; width: 100%; height: 8px;
+            background: linear-gradient(to right, white 50%, transparent 50%);
+            background-size: 80px 100%;
+            animation: roadMoveRight 5s linear infinite;
+        }
+        @keyframes roadMoveRight { 0% { background-position: -80px 0; } 100% { background-position: 0 0; } }
+
+        /* --- RUNNER BASE STYLE --- */
+        .runner-figure {
+            position: absolute;
+            bottom: 40px; 
+            width: 40px; height: 60px;
+            right: -150px;
+            z-index: 6;
+            animation: runFromRight 20s linear infinite;
+        }
+        .stick-head { width: 12px; height: 12px; background: #bdc3c7; border-radius: 50%; margin: 0 auto; }
+        .stick-torso { width: 4px; height: 22px; background: #bdc3c7; margin: 0 auto; }
+        .stick-leg { position: absolute; width: 4px; height: 18px; background: #bdc3c7; top: 34px; left: 18px; transform-origin: top center; }
+        .leg-left { animation: legSwing 0.5s infinite alternate; }
+        .leg-right { animation: legSwing 0.5s infinite alternate-reverse; }
+        @keyframes legSwing { 0% { transform: rotate(35deg); } 100% { transform: rotate(-35deg); } }
+        @keyframes runFromRight { 0% { right: -150px; } 100% { right: 110%; } }
+
+        /* --- BIKER STYLE --- */
+        .biker-figure {
+            position: absolute;
+            bottom: 25px; 
+            width: 60px; height: 60px;
+            right: -150px;
+            z-index: 7;
+            animation: runFromRight 12s linear infinite; /* Bikers are faster than runners! */
+        }
+        .bike-wheel {
+            position: absolute;
+            bottom: 0;
+            width: 22px; height: 22px;
+            border: 2px solid #bdc3c7;
+            border-radius: 50%;
+        }
+        .bike-wheel::after {
+            content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 2px; background: #bdc3c7;
+            animation: wheelSpin 0.3s linear infinite;
+        }
+        @keyframes wheelSpin { 100% { transform: rotate(360deg); } }
+        .wheel-back { left: 0; }
+        .wheel-front { left: 35px; }
+        .bike-frame {
+            position: absolute;
+            bottom: 11px; left: 10px;
+            width: 30px; height: 2px;
+            background: #bdc3c7;
+            transform: rotate(-30deg);
+        }
+        /* Biker Body */
+        .biker-body { position: absolute; top: 5px; left: 10px; }
+        .biker-torso { width: 4px; height: 20px; background: #bdc3c7; transform: rotate(20deg); }
+        .biker-head { width: 12px; height: 12px; background: #bdc3c7; border-radius: 50%; position: absolute; top: -12px; left: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="cloud-container">
+        <div class="cloud" style="top: 50px; animation-duration: 40s; opacity: 0.8; transform: scale(0.8);"></div>
+        <div class="cloud" style="top: 120px; animation-duration: 65s; animation-delay: -10s; opacity: 0.5; transform: scale(1.2);"></div>
+        <div class="cloud" style="top: 80px; animation-duration: 50s; animation-delay: -25s; opacity: 0.7;"></div>
+    </div>
+
+    <div class="container">
+        <div class="calc-card">
+            <h2>Race Goal → Pace 🏃‍♂️</h2>
+            <div class="input-group">
+                <label>Choose Race:</label>
+                <select id="race-dist">
+                    <option value="3.106">5K (3.1 Miles)</option>
+                    <option value="6.213">10K (6.2 Miles)</option>
+                    <option value="13.11">Half (13.1 Miles)</option>
+                    <option value="26.22">Full (26.2 Miles)</option>
+                </select>
+            </div>
+            <div class="time-row">
+                <div><label>Hr</label><select id="race-hr"></select></div>
+                <div><label>Min</label><select id="race-min"></select></div>
+                <div><label>Sec</label><select id="race-sec"></select></div>
+            </div>
+            <button class="btn-pace" onclick="calcPace()">Calculate Pace</button>
+            <div id="pace-res" class="result-box"></div>
+        </div>
+
+        <div class="calc-card">
+            <h2>Pace + Dist → Time ⏱️</h2>
+            <div class="input-group">
+                <label>Distance (Miles):</label>
+                <input type="number" id="time-dist" placeholder="e.g. 5" step="0.1">
+            </div>
+            <div class="time-row">
+                <div><label>Min</label><select id="time-min"></select></div>
+                <div><label>Sec</label><select id="time-sec"></select></div>
+            </div>
+            <button class="btn-time" onclick="calcTime()">Predict Finish</button>
+            <div id="time-res" class="result-box"></div>
+        </div>
+    </div>
+
+    <a href="fromScratch.html" class="back-nav">← Return to Journey</a>
+
+    <div class="runner-path">
+        <div class="runner-figure" style="animation-delay: 0s; animation-duration: 22s;">
+            <div class="stick-head"></div><div class="stick-torso"></div>
+            <div class="stick-leg leg-left"></div><div class="stick-leg leg-right"></div>
+        </div>
+        
+        <div class="biker-figure" style="animation-delay: 5s;">
+            <div class="bike-wheel wheel-back"></div>
+            <div class="bike-wheel wheel-front"></div>
+            <div class="bike-frame"></div>
+            <div class="biker-body">
+                <div class="biker-head"></div>
+                <div class="biker-torso"></div>
+            </div>
+        </div>
+
+        <div class="runner-figure" style="animation-delay: 12s; animation-duration: 26s;">
+            <div class="stick-head"></div><div class="stick-torso"></div>
+            <div class="stick-leg leg-left"></div><div class="stick-leg leg-right"></div>
+        </div>
+    </div>
+
+    <script>
+        function fillOptions(id, max) {
+            const el = document.getElementById(id);
+            for (let i = 0; i <= max; i++) {
+                let opt = document.createElement('option');
+                opt.value = i;
+                opt.innerHTML = i < 10 ? '0' + i : i;
+                el.appendChild(opt);
+            }
+        }
+        fillOptions('race-hr', 24);
+        fillOptions('race-min', 59);
+        fillOptions('race-sec', 59);
+        fillOptions('time-min', 59);
+        fillOptions('time-sec', 59);
+
+        function calcPace() {
+            const dist = parseFloat(document.getElementById('race-dist').value);
+            const h = parseInt(document.getElementById('race-hr').value);
+            const m = parseInt(document.getElementById('race-min').value);
+            const s = parseInt(document.getElementById('race-sec').value);
+            const totalSeconds = (h * 3600) + (m * 60) + s;
+            if (totalSeconds > 0) {
+                const pacePerMile = totalSeconds / dist;
+                const pM = Math.floor(pacePerMile / 60);
+                const pS = Math.round(pacePerMile % 60);
+                const res = document.getElementById('pace-res');
+                res.style.display = 'block';
+                res.innerHTML = `Pace: ${pM}:${pS < 10 ? '0'+pS : pS} / mile`;
+            }
+        }
+
+        function calcTime() {
+            const dist = parseFloat(document.getElementById('time-dist').value);
+            const m = parseInt(document.getElementById('time-min').value);
+            const s = parseInt(document.getElementById('time-sec').value);
+            if (dist > 0 && (m > 0 || s > 0)) {
+                const paceInSec = (m * 60) + s;
+                const totalSec = paceInSec * dist;
+                const fH = Math.floor(totalSec / 3600);
+                const fM = Math.floor((totalSec % 3600) / 60);
+                const fS = Math.round(totalSec % 60);
+                const res = document.getElementById('time-res');
+                res.style.display = 'block';
+                res.innerHTML = `Finish: ${fH > 0 ? fH+'h ' : ''}${fM}m ${fS}s`;
+            }
+        }
+    </script>
+</body>
+</html>

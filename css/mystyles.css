@@ -1,0 +1,88 @@
+/* 1. GLOBAL STYLES (Requirement: Background, Font Family, Font Color) */
+body {
+    background-color: #f0f4f7;      /* Light blue-grey background */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #2c3e50;                 /* Professional dark slate text */
+    line-height: 1.6;
+    margin: 0;
+    padding: 20px;
+}
+
+/* 2. HEADER BLOCK (Requirement: Div 1 Styling & Positioning) */
+.header-section {
+    background-color: #1a5276;     /* Deep blue header */
+    color: #ffffff;                /* White font color */
+    text-align: center;
+    padding: 40px 20px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* THE PROFESSIONAL FIX: Spacing out the navigation buttons */
+.nav-link {
+    display: inline-block;  /* Allows the margin to take effect */
+    margin: 10px 15px;      /* 10px top/bottom, 15px left/right for spacing */
+    padding: 12px 25px;     /* Space inside the button */
+    background-color: #2980b9;
+    color: white !important; /* Ensures text stays white against blue */
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: background 0.3s;
+}
+
+.nav-link:hover {
+    background-color: #3498db;
+    text-decoration: none; /* Keeps the look clean on hover */
+}
+
+/* 3. CONTENT BLOCKS (Requirement: Divs 2 & 3 Styling & Positioning) */
+.stats-section, .media-section {
+    background-color: #ffffff;
+    max-width: 900px;
+    margin: 0 auto 30px auto;      /* Centering the block */
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05); /* Soft shadow */
+}
+
+/* 4. GRAPH BLOCK (Requirement: Div 4 Styling & Positioning) */
+.graph-section {
+    background-color: #ffffff;
+    max-width: 1000px;             /* Slightly wider for the Tableau graph */
+    margin: 0 auto 30px auto;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;            /* Centers the heading and graph */
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+/* ADDITIONAL HELPER STYLES */
+img {
+    display: block;
+    margin: 0 auto 20px auto;
+    border-radius: 8px;
+}
+
+iframe {
+    display: block;
+    margin: 20px auto;
+    max-width: 100%;
+}
+
+a {
+    color: #2980b9;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+html {
+    scroll-behavior: smooth;       /* Makes your "Go To Top" anchor slide nicely */
+}
